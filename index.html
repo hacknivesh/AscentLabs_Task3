@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAPID FIRE — Arcade Timed Quiz Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Confetti Overlay -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Animated Perspective Grid Backdrop -->
+  <div class="arena-bg">
+    <div class="grid-plane"></div>
+    <div class="spot spot-volt"></div>
+    <div class="spot spot-magenta"></div>
+  </div>
+
+  <div class="arena-shell">
+    <!-- Top Broadcast Bar -->
+    <header class="hud-bar">
+      <div class="brand-tag" id="homeLogo" title="Back to Lobby">
+        <span class="bolt-badge">⚡</span>
+        <div>
+          <h1>RAPID<span>FIRE</span></h1>
+          <small>ARCADE QUIZ ARENA</small>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="best-pill">
+          <span>ALL-TIME BEST</span>
+          <strong id="globalBestDisplay">0 PTS</strong>
+        </div>
+        <button id="soundToggle" class="hud-btn" aria-label="Toggle sound effects" title="Toggle Audio">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================
+         SCREEN 1: LOBBY / ARENA SELECTOR
+    ====================================== -->
+    <section id="startScreen" class="screen active">
+      <div class="lobby-hero">
+        <div class="live-chip">
+          <span class="pulse-dot"></span>
+          10 QUESTIONS • 15 SEC TIMER • SHUFFLED EVERY RUN
+        </div>
+        <h2>Lock in. Beat the clock.<br><span>Own the leaderboard.</span></h2>
+        <p class="lobby-sub">
+          Choose your arena below. Faster answers stack speed bonuses and streak multipliers. High scores save automatically to your browser.
+        </p>
+      </div>
+
+      <div class="deck-grid" id="deckGrid">
+        <button type="button" class="deck-card selected" data-category="cricket">
+          <div class="deck-top">
+            <span class="deck-icon">🏏</span>
+            <span class="deck-record" id="best-cricket">BEST: 0</span>
+          </div>
+          <h3>Cricket & IPL Blitz</h3>
+          <p>Records, iconic spells, stadium trivia & T20 history.</p>
+          <span class="deck-foot">10 SHUFFLED Qs →</span>
+        </button>
+
+        <button type="button" class="deck-card" data-category="coding">
+          <div class="deck-top">
+            <span class="deck-icon">💻</span>
+            <span class="deck-record" id="best-coding">BEST: 0</span>
+          </div>
+          <h3>Coding & CS Trivia</h3>
+          <p>DSA complexities, DBMS, JavaScript quirks & web protocols.</p>
+          <span class="deck-foot">10 SHUFFLED Qs →</span>
+        </button>
+
+        <button type="button" class="deck-card" data-category="gk">
+          <div class="deck-top">
+            <span class="deck-icon">🌍</span>
+            <span class="deck-record" id="best-gk">BEST: 0</span>
+          </div>
+          <h3>Global Rapid Fire</h3>
+          <p>Science, space, geography & rapid general knowledge.</p>
+          <span class="deck-foot">10 SHUFFLED Qs →</span>
+        </button>
+      </div>
+
+      <div class="start-footer">
+        <button id="startQuizBtn" class="btn-volt btn-xl">
+          <span>LAUNCH MATCH</span>
+          <span class="arrow">▶</span>
+        </button>
+        <p class="kbd-hint">Pro Tip: Use keyboard keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> to answer faster & <kbd>Enter</kbd> for next.</p>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 2: LIVE QUIZ MATCH
+    ====================================== -->
+    <section id="quizScreen" class="screen">
+      <!-- Top Sweeping Laser Timer -->
+      <div class="laser-track">
+        <div class="laser-fill" id="laserFill"></div>
+      </div>
+
+      <!-- Live Match Telemetry -->
+      <div class="match-hud">
+        <div class="hud-stat">
+          <span class="label">QUESTION</span>
+          <strong id="qProgress">01 / 10</strong>
+        </div>
+
+        <div class="timer-ring-box" id="timerBox">
+          <svg class="timer-svg" width="76" height="76">
+            <circle class="t-track" cx="38" cy="38" r="32"></circle>
+            <circle class="t-bar" id="timerCircle" cx="38" cy="38" r="32"></circle>
+          </svg>
+          <span class="timer-num" id="timerNum">15</span>
+        </div>
+
+        <div class="hud-right-group">
+          <div class="streak-badge hidden" id="streakBadge">🔥 <span id="streakNum">2</span>x</div>
+          <div class="hud-stat align-right">
+            <span class="label">SCORE</span>
+            <strong id="liveScore">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Stage Card -->
+      <div class="question-stage" id="questionStage">
+        <div class="q-meta">
+          <span class="arena-pill" id="activeArenaTag">CRICKET & IPL</span>
+          <span class="points-popup" id="pointsPopup"></span>
+        </div>
+        <h2 class="question-text" id="questionText">Loading question...</h2>
+
+        <div class="options-grid" id="optionsGrid">
+          <!-- 4 Options injected dynamically -->
+        </div>
+
+        <div class="feedback-bar hidden" id="feedbackBar">
+          <div class="feedback-msg" id="feedbackMsg"></div>
+          <button id="nextBtn" class="btn-volt">NEXT QUESTION →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         SCREEN 3: POST-MATCH RESULTS & REVIEW
+    ====================================== -->
+    <section id="resultScreen" class="screen">
+      <div class="result-card">
+        <div class="new-record-banner hidden" id="newRecordBanner">
+          🏆 NEW PERSONAL HIGH SCORE!
+        </div>
+
+        <div class="result-top">
+          <div class="accuracy-donut">
+            <svg width="144" height="144">
+              <circle class="acc-bg" cx="72" cy="72" r="58"></circle>
+              <circle class="acc-fill" id="accCircle" cx="72" cy="72" r="58"></circle>
+            </svg>
+            <div class="acc-center">
+              <strong id="finalAccuracy">0%</strong>
+              <span>ACCURACY</span>
+            </div>
+          </div>
+
+          <div class="result-summary">
+            <span class="rank-pill" id="rankBadge">ROOKIE</span>
+            <h2 id="resultHeadline">Match Complete!</h2>
+            <p id="resultSubtext">Solid run in the arena.</p>
+
+            <div class="result-stats-row">
+              <div class="r-stat">
+                <span>TOTAL POINTS</span>
+                <strong id="finalPoints">0</strong>
+              </div>
+              <div class="r-stat">
+                <span>CORRECT</span>
+                <strong id="finalCorrect">0 / 10</strong>
+              </div>
+              <div class="r-stat">
+                <span>BEST STREAK</span>
+                <strong id="finalStreak">0</strong>
+              </div>
+              <div class="r-stat">
+                <span>ARENA BEST</span>
+                <strong id="arenaBestResult">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restartBtn" class="btn-volt">↻ PLAY AGAIN (SHUFFLED)</button>
+          <button id="switchArenaBtn" class="btn-outline">CHANGE ARENA</button>
+        </div>
+
+        <!-- Match Breakdown Review -->
+        <div class="review-section">
+          <h3>MATCH BREAKDOWN</h3>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="arena-footer">
+      Engineered by <strong>Nivesh Bhoir</strong> • Ascent Labs Web Development Internship (Level 1 — Task 3)
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
